@@ -15,6 +15,7 @@ dependencies:
   http: any
   provider: any
   google_fonts: any
+  flame: ^1.36.0
 
 dev_dependencies:
   flutter_test:
