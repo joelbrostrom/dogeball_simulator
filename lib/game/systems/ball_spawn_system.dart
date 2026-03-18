@@ -4,12 +4,16 @@ import 'package:flame/components.dart';
 
 import '../config/game_constants.dart';
 import '../config/game_enums.dart';
+import '../config/match_settings.dart';
 import '../dodgeball_game.dart';
 import '../entities/ball/dodgeball_component.dart';
 
 class BallSpawnSystem extends Component with HasGameReference<DodgeballGame> {
+  final MatchSettings settings;
   double _timer = 0;
   final Random _rng = Random();
+
+  BallSpawnSystem({required this.settings});
 
   int get activeBallCount =>
       game.world.children.whereType<DodgeballComponent>().length;
@@ -20,7 +24,7 @@ class BallSpawnSystem extends Component with HasGameReference<DodgeballGame> {
     if (game.matchController.state != MatchState.playing) return;
 
     _timer += dt;
-    if (_timer >= GameConstants.ballSpawnInterval) {
+    if (_timer >= settings.ballSpawnInterval) {
       _timer = 0;
       if (activeBallCount < GameConstants.maxBalls) {
         spawnBall();
@@ -31,10 +35,11 @@ class BallSpawnSystem extends Component with HasGameReference<DodgeballGame> {
   void spawnInitialBalls() {
     final midX = GameConstants.courtMidX;
     final midY = GameConstants.courtHeight / 2;
+    final count = settings.initialBalls;
     final spacing = 50.0;
 
-    for (int i = 0; i < GameConstants.initialBallCount; i++) {
-      final offsetY = (i - 1) * spacing;
+    for (int i = 0; i < count; i++) {
+      final offsetY = (i - (count - 1) / 2) * spacing;
       final ball = DodgeballComponent(position: Vector2(midX, midY + offsetY));
       game.world.add(ball);
     }

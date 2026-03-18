@@ -224,11 +224,13 @@ class BotPlayerComponent extends PlayerComponent {
       // Only go for balls reachable on own side (or very near midfield)
       final midX = GameConstants.courtMidX;
       if (team == Team.left &&
-          ball.position.x > midX + GameConstants.playerRadius)
+          ball.position.x > midX + GameConstants.playerRadius) {
         continue;
+      }
       if (team == Team.right &&
-          ball.position.x < midX - GameConstants.playerRadius)
+          ball.position.x < midX - GameConstants.playerRadius) {
         continue;
+      }
 
       final dist = position.distanceTo(ball.position);
       if (dist < nearestDist) {
