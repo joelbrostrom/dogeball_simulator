@@ -4,6 +4,7 @@ import 'package:flame/game.dart';
 
 import 'config/game_constants.dart';
 import 'config/game_enums.dart';
+import 'config/match_settings.dart';
 import 'entities/court/court_component.dart';
 import 'entities/player/bot_player_component.dart';
 import 'entities/player/human_player_component.dart';
@@ -15,6 +16,10 @@ class DodgeballGame extends FlameGame
         HasKeyboardHandlerComponents,
         HasCollisionDetection,
         MouseMovementDetector {
+  MatchSettings settings;
+
+  DodgeballGame({this.settings = const MatchSettings()});
+
   late MatchController matchController;
   late BallSpawnSystem ballSpawnSystem;
   late HumanPlayerComponent humanPlayer;
@@ -44,7 +49,7 @@ class DodgeballGame extends FlameGame
     world.add(matchController);
 
     // Ball spawn system
-    ballSpawnSystem = BallSpawnSystem();
+    ballSpawnSystem = BallSpawnSystem(settings: settings);
     world.add(ballSpawnSystem);
 
     // Player team (left side)
@@ -57,27 +62,31 @@ class DodgeballGame extends FlameGame
     );
     world.add(humanPlayer);
 
-    for (int i = 0; i < 2; i++) {
-      final botY = courtH * (0.3 + i * 0.4);
+    final friendlyCount = settings.friendlyBots;
+    for (int i = 0; i < friendlyCount; i++) {
+      final spacing = friendlyCount > 1 ? i / (friendlyCount - 1) : 0.5;
+      final botY = courtH * (0.2 + spacing * 0.6);
       world.add(
         BotPlayerComponent(
           team: Team.left,
           position: Vector2(leftX + 40, botY),
-          laneIndex: i,
+          laneIndex: i % 3,
         ),
       );
     }
 
     // Enemy team (right side)
     final rightX = GameConstants.courtWidth - GameConstants.courtMidX * 0.3;
+    final enemyCount = settings.enemyBots;
 
-    for (int i = 0; i < 3; i++) {
-      final botY = courtH * (0.25 + i * 0.25);
+    for (int i = 0; i < enemyCount; i++) {
+      final spacing = enemyCount > 1 ? i / (enemyCount - 1) : 0.5;
+      final botY = courtH * (0.2 + spacing * 0.6);
       world.add(
         BotPlayerComponent(
           team: Team.right,
           position: Vector2(rightX, botY),
-          laneIndex: i,
+          laneIndex: i % 3,
         ),
       );
     }

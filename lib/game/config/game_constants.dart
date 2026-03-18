@@ -7,18 +7,18 @@ class GameConstants {
   // Player
   static const double playerRadius = 18;
   static const double playerSpeed = 200;
-  static const double botSpeed = 160;
+  static const double botSpeed = 180;
 
   // Throw
-  static const double throwSpeedMin = 250;
-  static const double throwSpeedMax = 700;
+  static const double throwSpeedMin = 500;
+  static const double throwSpeedMax = 1500;
   static const double chargeTimeMin = 0.1;
-  static const double chargeTimeMax = 1.8;
+  static const double chargeTimeMax = 2;
 
   // Ball
   static const double ballRadius = 8;
-  static const double ballDrag = 0.97;
-  static const double ballStopThreshold = 30;
+  static const double ballDrag = 0.96;
+  static const double ballStopThreshold = 15;
   static const double throwerIgnoreTime = 0.15;
 
   // Spawning

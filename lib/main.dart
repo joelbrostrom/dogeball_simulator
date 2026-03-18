@@ -3,9 +3,11 @@ import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:vibe_demo/firebase_options.dart';
 
+import 'game/config/match_settings.dart';
 import 'game/dodgeball_game.dart';
 import 'game/ui/endgame_overlay.dart';
 import 'game/ui/hud_overlay.dart';
+import 'game/ui/settings_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,36 +32,52 @@ class MainApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: const GameScreen(),
+      home: const AppShell(),
     );
   }
 }
 
-class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+class AppShell extends StatefulWidget {
+  const AppShell({super.key});
 
   @override
-  State<GameScreen> createState() => _GameScreenState();
+  State<AppShell> createState() => _AppShellState();
 }
 
-class _GameScreenState extends State<GameScreen> {
-  late final DodgeballGame _game;
+class _AppShellState extends State<AppShell> {
+  MatchSettings _settings = const MatchSettings();
+  DodgeballGame? _game;
 
-  @override
-  void initState() {
-    super.initState();
-    _game = DodgeballGame();
+  void _startGame(MatchSettings settings) {
+    setState(() {
+      _settings = settings;
+      _game = DodgeballGame(settings: settings);
+    });
+  }
+
+  void _backToMenu() {
+    setState(() {
+      _game = null;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    final game = _game;
+    if (game == null) {
+      return SettingsScreen(initialSettings: _settings, onStart: _startGame);
+    }
+
     return Scaffold(
       backgroundColor: const Color(0xFF1A1A2E),
       body: GameWidget<DodgeballGame>(
-        game: _game,
+        key: ValueKey(game),
+        game: game,
         overlayBuilderMap: {
           'hud': (context, game) => HudOverlay(game: game),
-          'endgame': (context, game) => EndgameOverlay(game: game),
+          'endgame':
+              (context, game) =>
+                  EndgameOverlay(game: game, onMenu: _backToMenu),
         },
       ),
     );
